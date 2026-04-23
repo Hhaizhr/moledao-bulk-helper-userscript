@@ -1,9 +1,11 @@
 // ==UserScript==
 // @name         Moledao Bulk Helper
 // @namespace    https://intern.moledao.io/
-// @version      0.5.0
+// @version      0.5.1
 // @description  Batch claim XP rewards and assist pending CUBER mint on intern.moledao.io
 // @match        https://intern.moledao.io/*
+// @match        https://*.moledao.io/*
+// @run-at       document-idle
 // @grant        none
 // ==/UserScript==
 
@@ -13,7 +15,7 @@
   const PANEL_ID = "moledao-bulk-helper";
   const POS_KEY = "moledao-helper-position";
   const MINT_QUEUE_KEY = "moledao-helper-mint-queue";
-  const VERSION = "0.5.0";
+  const VERSION = "0.5.1";
   const API_BASE = `${location.origin}/api`;
   const STATE = {
     running: false,

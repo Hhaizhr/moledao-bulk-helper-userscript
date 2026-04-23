@@ -28,9 +28,11 @@
 ## 使用方式
 
 1. 安装 Tampermonkey
-2. 新建用户脚本
-3. 将 `moledao-bulk-helper.user.js` 全量粘贴进去并保存
+2. 打开 Raw 安装链接：<https://raw.githubusercontent.com/Hhaizhr/moledao-bulk-helper-userscript/main/moledao-bulk-helper.user.js>
+3. Tampermonkey 弹出安装页后点击安装
 4. 刷新 `https://intern.moledao.io/`
+
+如果用复制粘贴方式安装，需要确认脚本顶部保留了 `// ==UserScript==` 到 `// ==/UserScript==` 这一整段元信息。否则 Tampermonkey 可能无法把脚本匹配到 Moledao 页面。
 
 页面右下角会出现控制面板，包含两个主要功能：
 
@@ -53,3 +55,6 @@
   - 固化为稳定的半自动铸造流程
   - 不再自动滚动或自动点击 `铸造 Cuber`
   - 保留成功后自动回列表并继续下一个任务
+- `v0.5.1`
+  - 扩大脚本匹配范围到 `*.moledao.io`
+  - 补充 Raw 安装链接，避免 GitHub 页面安装方式导致脚本不运行
