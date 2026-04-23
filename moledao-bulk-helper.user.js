@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Moledao Bulk Helper
 // @namespace    https://intern.moledao.io/
-// @version      0.5.2
+// @version      0.5.3
 // @description  Batch claim XP rewards and assist pending CUBER mint on intern.moledao.io
 // @match        https://intern.moledao.io/*
 // @match        https://*.moledao.io/*
@@ -14,8 +14,9 @@
 
   const PANEL_ID = "moledao-bulk-helper";
   const POS_KEY = "moledao-helper-position";
+  const COLLAPSED_KEY = "moledao-helper-collapsed";
   const MINT_QUEUE_KEY = "moledao-helper-mint-queue";
-  const VERSION = "0.5.2";
+  const VERSION = "0.5.3";
   const API_BASE = `${location.origin}/api`;
   const STATE = {
     running: false,
@@ -837,6 +838,21 @@
     }
   }
 
+  function setPanelCollapsed(panel, collapsed) {
+    panel.classList.toggle("mh-collapsed", collapsed);
+    localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0");
+
+    const toggle = panel.querySelector(".mh-toggle");
+    if (toggle) {
+      toggle.textContent = collapsed ? "展开" : "收起";
+      toggle.title = collapsed ? "展开面板" : "收起面板";
+    }
+  }
+
+  function restorePanelCollapsed(panel) {
+    setPanelCollapsed(panel, localStorage.getItem(COLLAPSED_KEY) === "1");
+  }
+
   function makePanelDraggable(panel, handle) {
     let startX = 0;
     let startY = 0;
@@ -878,12 +894,17 @@
     const panel = document.createElement("div");
     panel.id = PANEL_ID;
     panel.innerHTML = `
-      <div class="mh-title">Moledao Helper <span class="mh-version">v${VERSION}</span></div>
-      <div class="mh-status">待命中</div>
-      <button class="mh-btn mh-claim">批量领 XP</button>
-      <button class="mh-btn mh-mint">开始批量铸造</button>
-      <button class="mh-btn mh-stop">停止</button>
-      <div class="mh-log"></div>
+      <div class="mh-title">
+        <span>Moledao Helper <span class="mh-version">v${VERSION}</span></span>
+        <button class="mh-toggle" type="button" title="收起面板">收起</button>
+      </div>
+      <div class="mh-content">
+        <div class="mh-status">待命中</div>
+        <button class="mh-btn mh-claim">批量领 XP</button>
+        <button class="mh-btn mh-mint">开始批量铸造</button>
+        <button class="mh-btn mh-stop">停止</button>
+        <div class="mh-log"></div>
+      </div>
     `;
 
     const style = document.createElement("style");
@@ -904,17 +925,46 @@
         border: 2px solid transparent;
         pointer-events: auto;
       }
+      #${PANEL_ID}.mh-collapsed {
+        width: auto;
+        min-width: 136px;
+        padding: 8px 10px;
+        border-radius: 999px;
+      }
       #${PANEL_ID}.mh-flash { border-color: #ffd54f; }
       #${PANEL_ID} .mh-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
         font-weight: 700;
         margin-bottom: 8px;
         cursor: move;
         user-select: none;
       }
+      #${PANEL_ID}.mh-collapsed .mh-title {
+        margin-bottom: 0;
+      }
       #${PANEL_ID} .mh-version {
         opacity: 0.7;
         font-size: 11px;
         font-weight: 500;
+      }
+      #${PANEL_ID} .mh-toggle {
+        border: 0;
+        border-radius: 999px;
+        padding: 3px 7px;
+        cursor: pointer;
+        color: #10131a;
+        background: #e6edf7;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      #${PANEL_ID} .mh-content {
+        display: block;
+      }
+      #${PANEL_ID}.mh-collapsed .mh-content {
+        display: none;
       }
       #${PANEL_ID} .mh-status {
         margin-bottom: 8px;
@@ -955,6 +1005,9 @@
 
     bindPress(panel.querySelector(".mh-claim"), claimViaApi);
     bindPress(panel.querySelector(".mh-mint"), assistMint);
+    bindPress(panel.querySelector(".mh-toggle"), () => {
+      setPanelCollapsed(panel, !panel.classList.contains("mh-collapsed"));
+    });
     bindPress(panel.querySelector(".mh-stop"), () => {
       STATE.stopRequested = true;
       clearMintQueue();
@@ -963,6 +1016,7 @@
 
     makePanelDraggable(panel, panel.querySelector(".mh-title"));
     restorePanelPosition(panel);
+    restorePanelCollapsed(panel);
   }
 
   function boot() {
