@@ -4,7 +4,6 @@
 // @version      0.5.3
 // @description  Batch claim XP rewards and assist pending CUBER mint on intern.moledao.io
 // @match        https://intern.moledao.io/*
-// @match        https://*.moledao.io/*
 // @run-at       document-idle
 // @grant        none
 // ==/UserScript==
