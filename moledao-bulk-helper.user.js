@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Moledao Bulk Helper
 // @namespace    https://intern.moledao.io/
-// @version      0.5.1
+// @version      0.5.2
 // @description  Batch claim XP rewards and assist pending CUBER mint on intern.moledao.io
 // @match        https://intern.moledao.io/*
 // @match        https://*.moledao.io/*
@@ -15,7 +15,7 @@
   const PANEL_ID = "moledao-bulk-helper";
   const POS_KEY = "moledao-helper-position";
   const MINT_QUEUE_KEY = "moledao-helper-mint-queue";
-  const VERSION = "0.5.1";
+  const VERSION = "0.5.2";
   const API_BASE = `${location.origin}/api`;
   const STATE = {
     running: false,
@@ -691,7 +691,22 @@
         return true;
       }
 
-      const nextTitle = queue.tasks[queue.index];
+      let nextTitle = queue.tasks[queue.index];
+      while (nextTitle && !findCardEntryByTitle(nextTitle)) {
+        log(`跳过已不在待铸造列表的任务: ${nextTitle}`);
+        queue.index += 1;
+        queue.currentTitle = null;
+        saveMintQueue(queue);
+
+        if (queue.index >= queue.tasks.length) {
+          log(`待铸造流程结束，已处理 ${queue.tasks.length}/${queue.tasks.length} 个任务`);
+          clearMintQueue();
+          return true;
+        }
+
+        nextTitle = queue.tasks[queue.index];
+      }
+
       const nextTask = { title: nextTitle };
       log(`恢复批量铸造，继续处理 ${queue.index + 1}/${queue.tasks.length}: ${nextTitle}`);
       queue.currentTitle = nextTitle;
